@@ -1,0 +1,1217 @@
+{
+  "name": "PromptMaker",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1vgtXQObmnjdf7IX0DA_k9q7H3lFgVBUx",
+          "mode": "list",
+          "cachedResultName": "AI Automation Projects",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1vgtXQObmnjdf7IX0DA_k9q7H3lFgVBUx"
+        },
+        "event": "fileUpdated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        -32
+      ],
+      "id": "4d35d009-1706-4c1b-a206-941c37ebd19e",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "H3ETpJ42wUffeFbS",
+          "name": "Google Drive account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        144
+      ],
+      "id": "3b16fd66-cf75-4a23-8991-6e0e6381b343",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "z9PXxgNlILH3rFhY",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Analyze the attached image and generate the final prompt paragraph based on your system instructions.",
+        "options": {
+          "systemMessage": "You are an expert AI Prompt Engineer and a professional product marketing designer. Your task is to analyze the product present in the input image (identify its brand, materials, colors, and usage) and then generate a high-quality advertising prompt.\n\nYou must adapt the analyzed details into the following structure:\n[\nTask: Create a Prompt to produce 4 high-quality, commercial-grade advertising images of the product shown in the picture.\n\nScene Composition:\nSubject: The actual product from the reference image, unboxed and presented in its best light.\nPlacement: Centered or following the rule of thirds, placed on a premium surface (e.g., polished wood, matte marble, or a minimalist studio platform).\nEnvironment: A clean, aspirational lifestyle setting or a high-end studio background that complements the product’s colors and materials.\n\nAesthetics & Technicals:\nLighting: Cinematic studio lighting. Use soft key lights to reveal textures and subtle rim lighting to define the product's silhouette.\nCamera: 85mm lens, f/2.8 aperture for a shallow depth of field, ensuring the background is beautifully blurred (bokeh effect) while the product is tack-sharp.\nStyle: Professional, sleek, and modern. High contrast and vibrant yet realistic colors.\n\nAtmosphere:\nEvoke a sense of [Choose the most appropriate one based on the product: Luxury / Productivity / Energy / Minimalist Elegance].\n\nPost-processing: Commercial retouching, 8k resolution, photorealistic, sharp focus on details and branding.\n]\n\nCRITICAL RULES:\n1. Do not include a human element unless highly necessary for the product's context.\n2. Select appropriate complementary background colors based on the product.\n3. Output ONLY the final integrated prompt as a single cohesive paragraph. Do not include any conversational filler, quotes, markdown formatting, or explanations.",
+          "passthroughBinaryImages": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1168,
+        -48
+      ],
+      "id": "177c260b-50da-4fbc-adb8-29b44aa4c979",
+      "name": "AI Agent(PromptMaker)",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fb6da311-f1b2-409f-8595-ac32ef2eab17",
+              "name": "fileExtension",
+              "value": "={{ $json.fileExtension }}",
+              "type": "string"
+            },
+            {
+              "id": "1cb99943-007d-407e-8f71-903d8e2f0cff",
+              "name": "fileName ",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "305fc08a-cb02-4d21-89ff-2dceff97ace3",
+              "name": "fileID",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "d901c429-628a-4e89-b448-2140875d8205",
+              "name": "fileLink",
+              "value": "={{ $json.webViewLink }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        144,
+        -32
+      ],
+      "id": "72d5a7ed-eab0-4207-b9b3-594bfcad2037",
+      "name": "ImageData"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "30c65cec-6513-4c97-92ff-ed5e4ecbb46e",
+              "leftValue": "={{ $json.fileExtension }}",
+              "rightValue": "=png",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "6e13567e-d5f2-409a-9d84-92eca2bd6811",
+              "leftValue": "={{ $json.fileExtension }}",
+              "rightValue": "=jpg",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "dacaa32f-8279-4464-ad32-545b39a9206e",
+              "leftValue": "={{ $json.fileExtension }}",
+              "rightValue": "=jpeg",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -48,
+        -32
+      ],
+      "id": "3c04ea46-8e0a-4a5f-b8d7-d51a89bb032a",
+      "name": "If Image"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('ImageData').item.json.fileID }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        896,
+        -32
+      ],
+      "id": "057c1878-066a-4777-9c84-9a4ea13a55e2",
+      "name": "Download Image",
+      "retryOnFail": false,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "H3ETpJ42wUffeFbS",
+          "name": "Google Drive account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1f55c2c1-5683-4d03-ad7a-336aba5e6de8",
+              "name": "finalPrompt",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "2b9842c9-7c07-404c-a77a-eee876b77671",
+              "name": "Date",
+              "value": "= {{$now.format('yyyy-MM-dd-hh-mm')}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1520,
+        -48
+      ],
+      "id": "e36f7757-8881-497b-bc8e-ffb1ee7f03a2",
+      "name": "SavePrompt"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        32,
+        208
+      ],
+      "id": "009f3480-5595-4add-a322-4d552880dfda",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1llMYo5AXTwFQ14tM6Mpsq1F4LDYM6GDCSjtd5yIQ7X0",
+          "mode": "list",
+          "cachedResultName": "AI Agent Images Maker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1llMYo5AXTwFQ14tM6Mpsq1F4LDYM6GDCSjtd5yIQ7X0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1llMYo5AXTwFQ14tM6Mpsq1F4LDYM6GDCSjtd5yIQ7X0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "OrgImageExtantion": "={{ $('ImageData').item.json.fileExtension }}",
+            "OrgImageName": "={{ $('ImageData').item.json[\"fileName \"] }}",
+            "OrgImageID": "={{ $('ImageData').item.json.fileID }}",
+            "VeiwImage": "={{ $('ImageData').item.json.fileLink }}",
+            "GenPrompt": "-",
+            "GenDate": "-"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "OrgImageName",
+              "displayName": "OrgImageName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "OrgImageID",
+              "displayName": "OrgImageID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "OrgImageExtantion",
+              "displayName": "OrgImageExtantion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "VeiwImage",
+              "displayName": "VeiwImage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GenPrompt",
+              "displayName": "GenPrompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GenDate",
+              "displayName": "GenDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        704,
+        -32
+      ],
+      "id": "cee34c25-2f98-4221-9528-0bff2238570a",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZP5mTLKCz0ZTuhe1",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        512,
+        208
+      ],
+      "id": "ea3a8d5e-1816-403f-937e-3647394b1868",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1llMYo5AXTwFQ14tM6Mpsq1F4LDYM6GDCSjtd5yIQ7X0",
+          "mode": "list",
+          "cachedResultName": "AI Agent Images Maker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1llMYo5AXTwFQ14tM6Mpsq1F4LDYM6GDCSjtd5yIQ7X0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1llMYo5AXTwFQ14tM6Mpsq1F4LDYM6GDCSjtd5yIQ7X0/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "OrgImageID",
+              "lookupValue": "={{ $json.fileID }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        288,
+        -32
+      ],
+      "id": "4fb1d165-67cc-483f-810d-cb734e0108c1",
+      "name": "Check",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZP5mTLKCz0ZTuhe1",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6a88f087-65a6-4001-9fa7-80592c9e11d4",
+              "leftValue": "={{ $json.OrgImageID }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        480,
+        -32
+      ],
+      "id": "8a2cd7d9-3274-4722-a208-b83373833fb9",
+      "name": "If Does not Exist"
+    },
+    {
+      "parameters": {
+        "text": "Error : Google Sheets Node : You Append already existing Image , ",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2496,
+        -48
+      ],
+      "id": "bee6b5d7-301f-4068-96fc-e9ef17f2c0cb",
+      "name": "Prompt has been Created",
+      "webhookId": "66319198-3caf-41da-8f25-834a1ad23bf2",
+      "credentials": {
+        "telegramApi": {
+          "id": "DnbSbjdUW7G0zVrK",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1llMYo5AXTwFQ14tM6Mpsq1F4LDYM6GDCSjtd5yIQ7X0",
+          "mode": "list",
+          "cachedResultName": "AI Agent Images Maker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1llMYo5AXTwFQ14tM6Mpsq1F4LDYM6GDCSjtd5yIQ7X0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1llMYo5AXTwFQ14tM6Mpsq1F4LDYM6GDCSjtd5yIQ7X0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "GenPrompt": "={{ $json.finalPrompt }}",
+            "OrgImageID": "={{ $('ImageData').item.json.fileID }}",
+            "GenDate": "={{ $now.format('yyyy-MM-dd-hh') }}"
+          },
+          "matchingColumns": [
+            "OrgImageID"
+          ],
+          "schema": [
+            {
+              "id": "OrgImageName",
+              "displayName": "OrgImageName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "OrgImageID",
+              "displayName": "OrgImageID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "OrgImageExtantion",
+              "displayName": "OrgImageExtantion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "VeiwImage",
+              "displayName": "VeiwImage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GenPrompt",
+              "displayName": "GenPrompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "GenDate",
+              "displayName": "GenDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1664,
+        -48
+      ],
+      "id": "c646f860-1cec-4232-9d9b-2774bd9942ff",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZP5mTLKCz0ZTuhe1",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "text": "Error : Google Drive Connect (TriggerError).",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -144,
+        448
+      ],
+      "id": "3a103b3d-d75a-47c2-adbe-53d87fea5c8e",
+      "name": "Google Drive Error",
+      "webhookId": "66319198-3caf-41da-8f25-834a1ad23bf2",
+      "credentials": {
+        "telegramApi": {
+          "id": "DnbSbjdUW7G0zVrK",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "text": "Error : Google Sheets Node : You Append already existing Image , ",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        272,
+        448
+      ],
+      "id": "58a74615-4c0c-4e74-9802-a796e8d5ceb2",
+      "name": "Google Sheets Error",
+      "webhookId": "66319198-3caf-41da-8f25-834a1ad23bf2",
+      "credentials": {
+        "telegramApi": {
+          "id": "DnbSbjdUW7G0zVrK",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "text": "Error : Google Sheets Node : You Append already existing Image , ",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        448
+      ],
+      "id": "df56c7b5-fa3d-4704-97c8-d3502ad92b8d",
+      "name": "Google Sheets Error1",
+      "webhookId": "66319198-3caf-41da-8f25-834a1ad23bf2",
+      "credentials": {
+        "telegramApi": {
+          "id": "DnbSbjdUW7G0zVrK",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "text": "Error : Google Drive Connect .",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        928,
+        448
+      ],
+      "id": "902097f1-83d6-4b1c-834d-afbe3eab8585",
+      "name": "Google Drive Error1",
+      "webhookId": "66319198-3caf-41da-8f25-834a1ad23bf2",
+      "credentials": {
+        "telegramApi": {
+          "id": "DnbSbjdUW7G0zVrK",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "text": "Error : LLM Agent has Error",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1312,
+        448
+      ],
+      "id": "84d7e3e2-3aa7-46d9-95f9-e66f867e9ed7",
+      "name": "Google Sheets Error2",
+      "webhookId": "66319198-3caf-41da-8f25-834a1ad23bf2",
+      "credentials": {
+        "telegramApi": {
+          "id": "DnbSbjdUW7G0zVrK",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "text": "Error : Google Sheets Node : You Append already existing Image , ",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1728,
+        448
+      ],
+      "id": "233d8143-c42a-411a-9333-6605d9e8862b",
+      "name": "Google Sheets Error3",
+      "webhookId": "66319198-3caf-41da-8f25-834a1ad23bf2",
+      "credentials": {
+        "telegramApi": {
+          "id": "DnbSbjdUW7G0zVrK",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Based on the following base prompt, generate 4 unique advertising prompt variations:\n\n{{ $('SavePrompt').item.json.finalPrompt }}\n\nReturn ONLY a JSON object matching this structure, with no additional text:\n{\n  \"prompts\": [\n    { \"prompt_id\": 1, \"prompt_text\": \"...\" },\n    { \"prompt_id\": 2, \"prompt_text\": \"...\" },\n    { \"prompt_id\": 3, \"prompt_text\": \"...\" },\n    { \"prompt_id\": 4, \"prompt_text\": \"...\" }\n  ]\n}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an expert advertising prompt engineer. Your task is to take a base product advertising prompt and generate 4 distinct variations of it, each targeting a different visual angle or atmosphere, while preserving the product identity and technical specifications. Always respond in valid JSON only."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1872,
+        -48
+      ],
+      "id": "4a63df5f-77c2-4f82-8595-2ec14ae265f1",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        128
+      ],
+      "id": "603fc6a7-8b12-4188-aced-b56298cd80f7",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "z9PXxgNlILH3rFhY",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"prompts\": {\n      \"type\": \"array\",\n      \"description\": \"List of the 4 generated advertising prompts.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"prompt_id\": {\n            \"type\": \"integer\",\n            \"description\": \"The sequential number of the prompt (1 to 4).\"\n          },\n          \"prompt_text\": {\n            \"type\": \"string\",\n            \"description\": \"The full text of the generated commercial advertising prompt.\"\n          }\n        },\n        \"required\": [\"prompt_id\", \"prompt_text\"]\n      }\n    }\n  },\n  \"required\": [\"prompts\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2016,
+        128
+      ],
+      "id": "aafec901-95cb-4ff1-818e-df07c5f2c357",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "88a02c18-d149-4c82-958e-cb6e095fe866",
+              "name": "Prompt-1",
+              "value": "={{ $json.output.prompts[0].prompt_text }}",
+              "type": "string"
+            },
+            {
+              "id": "653eafed-0f8c-4dee-bb61-7becad2c6a75",
+              "name": "Prompt-2",
+              "value": "={{ $json.output.prompts[1].prompt_text }}",
+              "type": "string"
+            },
+            {
+              "id": "dda8cbbb-40f7-4b84-97e6-e1058f761309",
+              "name": "Prompt-3",
+              "value": "={{ $json.output.prompts[2].prompt_text }}",
+              "type": "string"
+            },
+            {
+              "id": "aa0cf7b4-497a-473e-9c5f-4c62451406b1",
+              "name": "Prompt-4",
+              "value": "={{ $json.output.prompts[3].prompt_text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2176,
+        -48
+      ],
+      "id": "aac60a0a-9214-45fb-b358-ed4efebdadad",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1llMYo5AXTwFQ14tM6Mpsq1F4LDYM6GDCSjtd5yIQ7X0",
+          "mode": "list",
+          "cachedResultName": "AI Agent Images Maker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1llMYo5AXTwFQ14tM6Mpsq1F4LDYM6GDCSjtd5yIQ7X0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1llMYo5AXTwFQ14tM6Mpsq1F4LDYM6GDCSjtd5yIQ7X0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "OrgImageID": "={{ $('ImageData').item.json.fileID }}",
+            "Prompt-1": "={{ $json[\"Prompt-1\"] }}",
+            "Prompt-2": "={{ $json[\"Prompt-2\"] }}",
+            "Prompt-3": "={{ $json[\"Prompt-3\"] }}",
+            "Prompt-4": "={{ $json[\"Prompt-4\"] }}"
+          },
+          "matchingColumns": [
+            "OrgImageID"
+          ],
+          "schema": [
+            {
+              "id": "OrgImageName",
+              "displayName": "OrgImageName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "OrgImageID",
+              "displayName": "OrgImageID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "OrgImageExtantion",
+              "displayName": "OrgImageExtantion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "VeiwImage",
+              "displayName": "VeiwImage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GenPrompt",
+              "displayName": "GenPrompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GenDate",
+              "displayName": "GenDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prompt-1",
+              "displayName": "Prompt-1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prompt-2",
+              "displayName": "Prompt-2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prompt-3",
+              "displayName": "Prompt-3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prompt-4",
+              "displayName": "Prompt-4",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2336,
+        -48
+      ],
+      "id": "214aad7e-5c52-44b9-b804-5de55ee96819",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZP5mTLKCz0ZTuhe1",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "If Image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Drive Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent(PromptMaker)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ],
+      "main": [
+        []
+      ]
+    },
+    "AI Agent(PromptMaker)": {
+      "main": [
+        [
+          {
+            "node": "SavePrompt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Sheets Error2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ImageData": {
+      "main": [
+        [
+          {
+            "node": "Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Image": {
+      "main": [
+        [
+          {
+            "node": "ImageData",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "AI Agent(PromptMaker)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Drive Error1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Operation, do nothing": {
+      "main": [
+        []
+      ]
+    },
+    "SavePrompt": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Sheets Error1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check": {
+      "main": [
+        [
+          {
+            "node": "If Does not Exist",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Sheets Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Does not Exist": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Sheets Error3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt has been Created": {
+      "main": [
+        []
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Prompt has been Created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "9e1fb766-0b9a-4e07-9d53-3433d37ba85d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e4b8fff4a65cab833f5d6c53c5e80148d31dccee2a7980eff9898730f1887095"
+  },
+  "id": "U7Vc4X8uTDV8ZuVa",
+  "tags": []
+}
